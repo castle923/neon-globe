@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://earthquake.usgs.gov; base-uri 'none'; form-action 'none'">
+<title>NEON Globe · AI 팀과 지진 분석</title>
+<style>/* CSS */</style></head>
+<body data-mode="ai">
+<a class="skip" href="#details">상세 데이터로 건너뛰기</a>
+<header class="top">
+  <div class="brand"><b id="brand">AGY</b><span id="brandText">Antigravity · Agent Teams</span></div>
+  <nav class="tabs for-ai" aria-label="AI 팀 탐색">
+    <button data-tab="overview" aria-current="page">Overview</button><button data-tab="models">Models</button>
+    <button data-tab="modes">Modes</button><button data-tab="swarm">Swarm</button><button data-tab="prompts">Prompts</button>
+  </nav>
+  <nav class="tabs for-earth" aria-label="자료 기준 시각부터의 기간" id="period">
+    <button data-days="1" aria-pressed="false">24시간</button><button data-days="7" aria-pressed="true">7일</button><button data-days="30" aria-pressed="false">30일</button>
+  </nav>
+  <div class="switch" role="group" aria-label="화면 선택"><button id="team" aria-pressed="true">AI 팀 <small>DEMO</small></button><button id="seismic" aria-pressed="false">지구 분석</button></div>
+  <div class="time"><time id="clock"></time><span>SEOUL · KST</span></div>
+</header>
+<main>
+ <div class="hero">
+  <section class="scene" aria-label="3D 지구본">
+    <div id="globe"></div>
+    <div class="heading for-ai"><p>Google Antigravity <i></i> <span id="series">Gemini 4</span></p><h1 id="model">NEON</h1><p id="subtitle">Agent teams · Mac · Windows · Linux</p></div>
+    <div class="heading for-earth"><p>USGS <i></i> EARTHQUAKES</p><h1 id="periodLabel">전 세계 지진</h1><p id="bounds"></p></div>
+    <div class="tools" role="group" aria-label="지구본 조작">
+      <button id="plus" title="확대 (+)" aria-label="확대"><svg viewBox="0 0 20 20"><path d="M3 10h14M10 3v14"/></svg></button>
+      <button id="minus" title="축소 (-)" aria-label="축소"><svg viewBox="0 0 20 20"><path d="M3 10h14"/></svg></button>
+      <button id="home" title="시점 초기화 (Home)" aria-label="시점 초기화"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6"/><path d="M10 1v5m0 8v5M1 10h5m8 0h5"/></svg></button>
+      <button id="about" title="사용법과 출처" aria-label="사용법과 출처"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 5v1.5"/></svg></button>
+      <label class="rotation-option"><input type="checkbox" id="rotate">지구 회전</label>
+    </div>
+    <div class="playback for-ai">
+      <div class="play-line"><span id="scenario">First swarm · 9 agents from 1 prompt</span><output id="pct"></output></div>
+      <input id="seek" aria-label="AI 팀 시연 진행률" type="range" min="0" max="100" value="18">
+      <div class="play-line"><button id="play" type="button"><span aria-hidden="true">▶</span> 시연 재생</button><span id="step"></span></div>
+    </div>
+    <div class="for-earth selected" id="selected" aria-live="polite"></div>
+  </section>
+  <aside id="aiSide" class="for-ai" aria-label="모델 비교 시연"></aside>
+  <aside id="earthSide" class="for-earth" aria-label="지진 필터와 통계">
+    <div class="feed"><div><span class="eyebrow">USGS · M2.5+</span><h2>지진 관측 자료</h2></div><button id="refresh">자료 갱신</button></div>
+    <p id="source" role="status"></p>
+    <label for="region">지역 범위</label><select id="region" aria-describedby="regionInfo"></select><small id="regionInfo"></small>
+    <div class="filters"><div><label for="magnitude">최소 규모</label><select id="magnitude"><option value="2.5">M 2.5</option><option value="3">M 3.0</option><option selected value="4">M 4.0</option><option value="4.5">M 4.5</option><option value="5">M 5.0</option><option value="6">M 6.0</option><option value="7">M 7.0</option></select></div>
+    <div><label for="search">지명 검색</label><input type="search" id="search" placeholder="예: Japan" maxlength="80" autocomplete="off"></div></div>
+    <div class="metrics"><div>발생 건수<b id="count"></b></div><div>최대 규모<b id="largest"></b></div><div>평균 깊이<b id="depth"></b></div></div>
+    <div class="histogram"><h3>규모별 분포 <small>건</small></h3><div id="distribution"></div></div>
+    <div class="strong"><h3>규모 상위 지진</h3><div id="strongest"></div></div>
+    <div class="filter-foot"><button id="resetFilters">필터 초기화</button><a href="#details">목록 보기 ↓</a></div>
+  </aside>
+ </div>
+ <section id="details" tabindex="-1" aria-label="상세 데이터">
+   <div id="aiGrid" class="for-ai"></div>
+   <div id="earthDetail" class="for-earth">
+     <section class="catalog">
+       <div class="table-title"><h2>관측 목록 <small id="matches"></small></h2><select id="order" aria-label="정렬 방식"><option value="time">최신순</option><option value="mag">규모 큰 순</option><option value="depth">깊은 순</option></select></div>
+       <div class="row labels"><span>규모</span><span>발생 지역</span><span>깊이</span><span>발생 시각 · KST</span></div>
+       <div id="rows"></div>
+       <div id="pages"><button id="prev">이전</button><span id="page" aria-live="polite"></span><button id="next">다음</button></div>
+     </section>
+     <div class="insights"><section><h3 id="timeTitle">시간별 발생 건수</h3><div id="trend"></div><div id="ticks"></div></section>
+     <section><h3>진원 깊이별 분포</h3><div id="depthBars"></div></section>
+     <p>지역은 위경도 사각형으로 구분해 경계가 겹칠 수 있습니다. 모든 집계는 표시된 자료 기준 시각부터 거슬러 계산합니다. USGS가 자료를 수정할 수 있습니다.</p></div>
+   </div>
+ </section>
+</main>
+<footer><span class="for-ai">AI 팀 시뮬레이션 · 모델, 비용, 성능은 예시입니다.</span><span class="for-earth">USGS 지진 목록 · NASA 지구 배경 · 관측 자료 탐색용</span><button id="credits">사용법과 출처</button></footer>
+<dialog id="help" aria-labelledby="helpTitle"><form method="dialog"><button aria-label="닫기" autofocus>×</button></form>
+<h2 id="helpTitle">NEON Globe</h2>
+<h3>지구본 조작</h3><p>두 화면에서 지구가 자동으로 회전합니다. ‘지구 회전’으로 켜거나 끌 수 있습니다. 기기에서 모션 감소를 설정하면 정지한 상태로 열립니다. 끌어서 회전하고 휠이나 두 손가락으로 확대합니다. 키보드는 지구본을 선택하고 방향키와 +, −, Home을 사용하세요. 표식이나 목록을 누르면 해당 위치로 이동합니다.</p>
+<h3>AI 팀 데모</h3><p>한 장의 참고 화면을 재구성한 비공식 시연입니다. 상단 메뉴로 관련 패널에 이동하고 제목을 눌러 설명을 여세요. 모델과 프롬프트를 선택한 뒤 시연을 재생할 수 있습니다. 예시 성능과 비용은 실측값이 아니며 AI 요청이나 결제가 발생하지 않습니다.</p>
+<h3>지구 분석</h3><p><a target="_blank" rel="noreferrer" href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php">USGS 지진 목록</a>에서 최근 30일의 규모 2.5 이상 지진만 사용합니다. 전환 시 공개 자료를 조회하고 실패하면 표시된 시각의 자료를 유지합니다. 검색어는 이 기기에서만 처리합니다. 진원 깊이는 각 관측망의 기준면을 사용하므로 음수로 보고되기도 합니다. 원문 지명은 영어로 검색하세요. 이 화면은 재난 경보용이 아닙니다.</p>
+<h3>배경과 라이선스</h3><p>지구 표면과 구름은 고정 이미지입니다. <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/" target="_blank" rel="noreferrer">NASA Earth Observatory · Reto Stöckli, Blue Marble (2004.09)</a> 및 <a href="https://svs.gsfc.nasa.gov/4439/" target="_blank" rel="noreferrer">NASA Scientific Visualization Studio · NOAA CPC</a> 자료를 사용했습니다.</p>
+<details><summary>Three.js · MIT 라이선스</summary><pre><!-- MIT --></pre></details>
+</dialog>
+<script>/* JS */</script></body></html>

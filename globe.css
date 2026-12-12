@@ -1,0 +1,118 @@
+.gl-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 17% 55%, #222535 0%, transparent 47%),
+    radial-gradient(ellipse at 57% 105%, #242539 0%, transparent 48%),
+    linear-gradient(115deg, #0a0b10, #07080e 70%, #0a0b12);
+}
+
+.gl-layer, .gl-target, .gl-markers {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.gl-layer, .gl-markers { pointer-events: none; }
+.gl-target { cursor: grab; touch-action: none; outline-offset: -3px; }
+.gl-target[data-dragging] { cursor: grabbing; }
+.gl-target:focus-visible { outline: 1px solid #9bc2ef; }
+
+.gl-point {
+  --gl-point: #ffcf95;
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--gl-point);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.gl-point[hidden] { display: none; }
+.gl-point::before {
+  content: '';
+  display: block;
+  width: var(--gl-size, 4px);
+  height: var(--gl-size, 4px);
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 28%, transparent), 0 0 12px currentColor;
+}
+
+.gl-point:focus-visible, .gl-point:hover, .gl-point[aria-pressed='true'] {
+  outline: 1px solid currentColor;
+  outline-offset: -6px;
+  z-index: 1;
+}
+
+.gl-point--quake { --gl-point: #ff9275; }
+.gl-point--quake[aria-pressed='true'] { --gl-point: #fff0ab; z-index: 2; }
+
+.gl-point-label {
+  position: absolute;
+  top: -10px;
+  left: calc(50% + 31px);
+  padding: 3px 5px;
+  border: 1px solid #dabe9647;
+  border-radius: 3px;
+  background: #12101ae8;
+  color: #ffe9c7;
+  white-space: nowrap;
+  font: 500 clamp(9px, 1.05vw, 12px)/1.1 system-ui, sans-serif;
+  pointer-events: none;
+}
+
+.gl-point-label::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  right: 100%;
+  width: 29px;
+  height: 1px;
+  transform: rotate(-26deg);
+  transform-origin: right center;
+  background: linear-gradient(to right, #f9d8a37d, #f9d8a37d);
+}
+@media(min-width:901px){
+  .gl-point-label{display:flex;flex-direction:row-reverse;gap:4px;width:max-content}
+  .gl-point-label::after{content:"remote agent ·";color:#d7ddec}
+}
+@media(max-width:700px){
+  .gl-note{top:25%;font-size:10px}
+}
+
+.gl-point[data-side='left'] .gl-point-label { left: auto; right: calc(50% + 31px); }
+.gl-point[data-side='left'] .gl-point-label::before {
+  left: 100%;
+  right: auto;
+  transform: rotate(26deg);
+  transform-origin: left center;
+}
+
+.gl-note {
+  position: absolute;
+  top: 23%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 5px 8px;
+  border: 1px solid #9bc2ef4a;
+  border-radius: 4px;
+  background: #0c1420ed;
+  color: #dae9fc;
+  text-align: center;
+  font: 500 11px/1.35 system-ui, sans-serif;
+  pointer-events: none;
+}

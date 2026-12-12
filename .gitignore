@@ -1,0 +1,10 @@
+/PLAN.md
+/STATUS.md
+/qa/
+/node_modules/
+/NEON.html.tmp
+.env
+.env.*
+*.log
+Thumbs.db
+.DS_Store
